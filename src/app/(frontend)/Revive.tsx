@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import Onboarding from './Onboarding'
+import Onboarding, { type OnboardingHandle } from './Onboarding'
 import { useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 
@@ -138,9 +138,9 @@ const steps = [
 ] as const
 
 export default function Revive() {
-  const dialog = useRef<HTMLDialogElement>(null)
+  const onboarding = useRef<OnboardingHandle>(null)
   const [step, setStep] = useState(0)
-  const start = () => dialog.current?.showModal()
+  const start = () => onboarding.current?.open()
   const current = steps[step]
 
   return <>
@@ -202,6 +202,6 @@ export default function Revive() {
     <footer className={`${frame} flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-muted`}><div className="text-ink"><Brand /></div><p>© {new Date().getFullYear()} REVIVE</p></footer>
     </div>
 
-    <Onboarding dialog={dialog} />
+    <Onboarding ref={onboarding} />
   </>
 }

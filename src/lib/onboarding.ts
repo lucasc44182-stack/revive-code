@@ -35,11 +35,6 @@ export type Preferences = {
   [Q in (typeof questions)[number] as Q['key']]: Q['options'][number]['value']
 }
 
-export type MemberView = {
-  firstName: string
-  preferences: Preferences | null
-}
-
 export function parsePreferences(input: unknown): Preferences | null {
   if (!input || typeof input !== 'object') return null
   const values = input as Record<string, unknown>
