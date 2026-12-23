@@ -1,6 +1,8 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
+import Brand from './Brand'
 import Onboarding, { type OnboardingHandle } from './Onboarding'
 import { useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
@@ -29,14 +31,12 @@ function Icon({ name, size = 20 }: { name: keyof typeof paths; size?: number }) 
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>
 }
 
-function Brand() {
-  return <a href="#top" aria-label="Revive home" className="inline-flex min-h-11 items-center gap-2.5">
-    <svg width="32" height="34" viewBox="0 0 32 34" fill="currentColor" aria-hidden="true" className="text-lime"><path d="M1 4h15l-3 5H9l7 13 7-13h-4l-6 10-3-5L17 4h14L16 31 1 4Z" /></svg>
-    <span className="font-athletic text-[32px] leading-none font-bold tracking-[.045em]">REVIVE</span>
-  </a>
-}
-
-const links = [['Features', '#features'], ['How It Works', '#how-it-works'], ['About', '#about']]
+const links = [
+  ['Features', '#features'],
+  ['How It Works', '#how-it-works'],
+  ['About', '#about'],
+  ['Basketball Recovery', '/basketball-recovery'],
+]
 const primary = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-lime py-1.5 pr-2 pl-5 text-sm font-bold text-night uppercase transition-colors hover:bg-[#ebff9d]'
 const secondary = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/20 bg-night/30 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-lime/60 hover:text-lime'
 const frame = 'mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-10 2xl:px-12'
@@ -50,9 +50,9 @@ function Header({ start }: { start: () => void }) {
   const [menu, setMenu] = useState(false)
   return <header className="sticky top-0 z-30 rounded-t-[inherit] bg-night/90 backdrop-blur-lg">
     <div className={`${frame} relative flex h-[68px] items-center justify-between gap-2 sm:h-[76px]`}>
-      <Brand />
+      <Brand href="#top" />
       <nav aria-label="Main navigation" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 md:flex lg:gap-10">
-        {links.map(([label, href]) => <a key={href} href={href} className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-ink transition-colors hover:text-lime">{label}</a>)}
+        {links.map(([label, href]) => <Link key={href} href={href} className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-ink transition-colors hover:text-lime">{label}</Link>)}
       </nav>
       <div className="flex items-center gap-1.5 sm:gap-2">
         <button type="button" onClick={start} className={`${primary} min-h-11 gap-2 pl-3 whitespace-nowrap sm:pl-5`}>Get Started <CtaArrow /></button>
@@ -60,7 +60,7 @@ function Header({ start }: { start: () => void }) {
       </div>
     </div>
     <nav id="mobile-nav" aria-label="Mobile navigation" hidden={!menu} className={`${frame} border-t border-white/10 py-2 md:hidden`} onKeyDown={event => { if (event.key === 'Escape') { setMenu(false); event.currentTarget.parentElement?.querySelector<HTMLButtonElement>('[aria-controls="mobile-nav"]')?.focus() } }}>
-      {links.map(([label, href]) => <a key={href} href={href} onClick={() => setMenu(false)} className="flex min-h-11 items-center rounded-md px-2 text-sm text-muted hover:bg-surface hover:text-ink">{label}</a>)}
+      {links.map(([label, href]) => <Link key={href} href={href} onClick={() => setMenu(false)} className="flex min-h-11 items-center rounded-md px-2 text-sm text-muted hover:bg-surface hover:text-ink">{label}</Link>)}
     </nav>
   </header>
 }
@@ -199,7 +199,7 @@ export default function Revive() {
         </div>
       </section>
     </main>
-    <footer className={`${frame} flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-muted`}><div className="text-ink"><Brand /></div><p>© {new Date().getFullYear()} REVIVE</p></footer>
+    <footer className={`${frame} flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-muted`}><div className="text-ink"><Brand href="#top" /></div><p>© {new Date().getFullYear()} REVIVE</p></footer>
     </div>
 
     <Onboarding ref={onboarding} />
