@@ -1,13 +1,13 @@
 import { useEffect, useImperativeHandle, useRef, useState, type FormEvent, type Ref } from 'react'
 import { parsePreferences, questions, starterHabits, trainingCues, type Preferences } from '@/lib/onboarding'
 
-const storageKey = 'revive-preferences'
 const actionClass = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-lime px-5 text-sm font-bold text-night hover:bg-[#ddff99] disabled:cursor-not-allowed disabled:bg-[#829653]'
 const quietClass = 'inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted hover:text-ink'
 
 export type OnboardingHandle = { open: () => void }
 
-export default function Onboarding({ ref }: { ref: Ref<OnboardingHandle> }) {
+export default function Onboarding({ ref, uid }: { ref: Ref<OnboardingHandle>; uid?: string }) {
+  const storageKey = uid ? 'revive-preferences:' + uid : 'revive-preferences'
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const [step, setStep] = useState(0)
@@ -38,7 +38,7 @@ export default function Onboarding({ ref }: { ref: Ref<OnboardingHandle> }) {
       dialog.current?.showModal()
       heading.current?.focus()
     },
-  }), [preferences])
+  }), [preferences, storageKey])
 
   function showPlan() {
     setAnswers(preferences ?? {})
