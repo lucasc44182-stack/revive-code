@@ -45,3 +45,11 @@
     }
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile-enter { animation: profile-in .24s ease-out both; }
+  @keyframes profile-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

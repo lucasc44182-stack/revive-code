@@ -42,8 +42,9 @@ export default function Account({
   onChange,
 }: {
   user: User | null
-  onChange: (user: User | null) => void
+  onChange: (user: User | null, signup: boolean) => void
 }) {
+  const registering = useRef(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const [mode, setMode] = useState<Mode>('login')
   const [busy, setBusy] = useState(false)
@@ -55,7 +56,9 @@ export default function Account({
 
   useEffect(() => {
     return onAuthStateChanged(getReviveAuth(), (current) => {
-      onChange(current)
+      onChange(current, !!current && registering.current)
+      registering.current = false
+      if (current) dialog.current?.close()
       setReady(true)
     })
   }, [onChange])
@@ -91,11 +94,13 @@ export default function Account({
           setError('Passwords do not match.')
           return
         }
+        registering.current = true
         await createUserWithEmailAndPassword(auth, email.trim(), password)
       } else {
         await signInWithEmailAndPassword(auth, email.trim(), password)
       }
     } catch (e) {
+      registering.current = false
       setError(explain(e))
     } finally {
       setBusy(false)
@@ -169,10 +174,10 @@ export default function Account({
                 <p className="text-muted">Signed in as</p>
                 <p className="mt-1 break-all text-base">{user.email}</p>
                 <p className="my-4 font-normal text-muted">
-                  Your recovery plan stays in this browser. Choose Get Started to view or edit it.
+                  You can edit or delete your recovery profile on the dashboard.
                 </p>
                 <button type="button" className={link} onClick={() => dialog.current?.close()}>
-                  Back to REVIVE →
+                  Back to dashboard →
                 </button>
               </div>
             ) : sent ? (

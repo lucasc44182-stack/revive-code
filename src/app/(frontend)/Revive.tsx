@@ -2,11 +2,12 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import Dashboard from "./Dashboard"
 import Account from './Account'
 import type { User } from 'firebase/auth'
 import Brand from './Brand'
 import Onboarding, { type OnboardingHandle } from './Onboarding'
-import { useRef, useState } from 'react'
+import { useRef, useState, useCallback } from 'react'
 import dynamic from 'next/dynamic'
 
 const EnergyOrb = dynamic(() => import('./EnergyOrb'), {
@@ -48,22 +49,23 @@ function CtaArrow() {
   return <span className="grid size-8 shrink-0 place-items-center rounded-full bg-night text-lime"><Icon name="chevron" size={17} /></span>
 }
 
-function Header({ start, user, onChange }: { start: () => void; user: User | null; onChange: (user: User | null) => void }) {
+function Header({ start, user, onChange }: { start: () => void; user: User | null; onChange: (user: User | null, signup: boolean) => void }) {
+  const navigation = user ? [["Dashboard", "#dashboard"],["Basketball Recovery", "/basketball-recovery"]] : links
   const [menu, setMenu] = useState(false)
   return <header className="sticky top-0 z-30 rounded-t-[inherit] bg-night/90 backdrop-blur-lg">
     <div className={`${frame} relative flex h-[68px] items-center justify-between gap-2 sm:h-[76px]`}>
       <Brand href="#top" />
       <nav aria-label="Main navigation" className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 xl:flex xl:gap-10">
-        {links.map(([label, href]) => <Link key={href} href={href} className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-ink transition-colors hover:text-lime">{label}</Link>)}
+        {navigation.map(([label, href]) => <Link key={href} href={href} className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-ink transition-colors hover:text-lime">{label}</Link>)}
       </nav>
       <div className="flex items-center gap-1.5 sm:gap-2">
         <Account user={user} onChange={onChange} />
-        <button type="button" onClick={start} className={`${primary} max-sm:hidden min-h-11 gap-2 pl-3 whitespace-nowrap sm:pl-5`}>Get Started <CtaArrow /></button>
+        {!user && <button type="button" onClick={start} className={`${primary} max-sm:hidden min-h-11 gap-2 pl-3 whitespace-nowrap sm:pl-5`}>Get Started <CtaArrow /></button>}
         <button type="button" aria-label={menu ? 'Close navigation' : 'Open navigation'} aria-expanded={menu} aria-controls="mobile-nav" onClick={() => setMenu(!menu)} className="grid size-11 place-items-center rounded-md border border-white/15 xl:hidden"><Icon name={menu ? 'close' : 'menu'} /></button>
       </div>
     </div>
     <nav id="mobile-nav" aria-label="Mobile navigation" hidden={!menu} className={`${frame} border-t border-white/10 py-2 xl:hidden`} onKeyDown={event => { if (event.key === 'Escape') { setMenu(false); event.currentTarget.parentElement?.querySelector<HTMLButtonElement>('[aria-controls="mobile-nav"]')?.focus() } }}>
-      {links.map(([label, href]) => <Link key={href} href={href} onClick={() => setMenu(false)} className="flex min-h-11 items-center rounded-md px-2 text-sm text-muted hover:bg-surface hover:text-ink">{label}</Link>)}
+      {navigation.map(([label, href]) => <Link key={href} href={href} onClick={() => setMenu(false)} className="flex min-h-11 items-center rounded-md px-2 text-sm text-muted hover:bg-surface hover:text-ink">{label}</Link>)}
     </nav>
   </header>
 }
@@ -142,6 +144,8 @@ const steps = [
 
 export default function Revive() {
   const [user, setUser] = useState<User | null>(null)
+  const [welcome,setWelcome] = useState(false)
+  const change = useCallback((next: User|null,signup:boolean)=>{setUser(next);setWelcome(signup);window.scrollTo(0,0)},[])
   const onboarding = useRef<OnboardingHandle>(null)
   const [step, setStep] = useState(0)
   const start = () => onboarding.current?.open()
@@ -150,8 +154,9 @@ export default function Revive() {
   return <>
     <a href="#main" className="sr-only z-50 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:rounded-md focus:bg-lime focus:p-3 focus:text-night">Skip to content</a>
     <div id="top" className="bg-night">
-    <Header start={start} user={user} onChange={setUser} />
+    <Header start={start} user={user} onChange={change} />
     <main id="main">
+      {user ? <Dashboard uid={user.uid} key={user.uid} welcome={welcome} /> : <>
       <section aria-labelledby="hero-heading" className={`${frame} pt-3 sm:pt-5`}>
         <div className="relative isolate grid min-h-[510px] place-items-center overflow-hidden rounded-2xl border border-white/12 bg-[radial-gradient(ellipse_at_center,#183021_0%,#0c1710_43%,#080b0a_80%)] px-4 py-16 sm:min-h-[590px] sm:rounded-3xl sm:px-8 lg:min-h-[630px]">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#78997b1c_1px,transparent_1px),linear-gradient(to_bottom,#78997b1c_1px,transparent_1px)] bg-size-[40px_40px] [mask-image:radial-gradient(ellipse_at_center,#000,transparent_76%)]" />
@@ -202,10 +207,11 @@ export default function Revive() {
           <button type="button" onClick={start} className={primary}>Get Started <CtaArrow /></button>
         </div>
       </section>
+      </>}
     </main>
     <footer className={`${frame} flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-muted`}><div className="text-ink"><Brand href="#top" /></div><p>© {new Date().getFullYear()} REVIVE</p></footer>
     </div>
 
-    <Onboarding key={user?.uid ?? "guest"} uid={user?.uid} ref={onboarding} />
+    {!user && <Onboarding ref={onboarding} />}
   </>
 }

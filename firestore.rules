@@ -1,0 +1,29 @@
+rules_version = '2';
+// Profiles are keyed by Firebase Auth UID. Empty answers mean skipped.
+// Only selected, bounded choices are accepted. No public or list access.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function days(value) {
+      return value in ['', '0','1','2','3','4','5','6','7'];
+    }
+    function isValidProfile(p) {
+      return p.keys().hasOnly(['goal','activity','exercise','lifting','sleep','health','injuries'])
+        && p.goal in ['', 'Build strength','Improve endurance','Move more often','Recover better','Return to activity']
+        && p.activity in ['', 'Gym or home workouts','Running or cycling','Basketball or team sports','Walking','Yoga or mobility','Something else']
+        && days(p.exercise) && days(p.lifting)
+        && (p.exercise == '' || p.lifting == '' || int(p.lifting) <= int(p.exercise))
+        && p.sleep in ['', 'Well rested','It varies','Often tired']
+        && p.health in ['', 'No limitations','Low energy','Limited mobility','Activity restrictions','Taking a break']
+        && p.injuries is list && p.injuries.size() <= 6
+        && p.injuries.toSet().size() == p.injuries.size()
+        && p.injuries.hasOnly(['Head','Concussion','Neck','Neck strain','Shoulder','Rotator cuff injury','Shoulder dislocation','Chest','Chest strain','Elbow','Tennis elbow','Wrist','Wrist sprain','Hand injury','Hip','Hip flexor strain','Groin strain','Thigh','Quad strain','Knee','ACL injury','Meniscus injury','Patellar tendon pain','Shin','Shin splints','Ankle','Ankle sprain','Achilles tendon injury','Foot','Plantar fasciitis','Upper back','Upper back strain','Lower back','Lower back strain','Hamstring','Hamstring strain','Calf','Calf strain']);
+    }
+    match /profiles/{uid} {
+      allow get, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidProfile(request.resource.data);
+    }
+  }
+}
